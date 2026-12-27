@@ -13,7 +13,7 @@ with FBI) and `OperationThunderbolt.3dsx` (Homebrew Launcher). GitHub builds bot
 interpreter instead of translated code, so the files hold none of the game's code. Speed in the Azahar emulator at
 160 % CPU clock (the console yardstick), 3D on: 135-142 %.
 
-**Work in progress.** No game has been played from start to finish. On the console: UPDATE AFTER THE CONSOLE TEST.
+**Work in progress.** No game has been played from start to finish. On the console: it runs great on my New 3DS. That test was of a build from the day before; the only change since is that the SELECT picture-width option is gone (the picture is always pixel-exact), and this build was checked in an emulator.
 
 ## What you need
 

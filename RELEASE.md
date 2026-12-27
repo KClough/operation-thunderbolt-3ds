@@ -11,4 +11,4 @@ Both need your own MAME ROM set as `/3ds/othunder/othunder.zip`.
 
 Controls: drag on the touch screen to move the sight (holding the stylus fires), or the C-Stick / Circle Pad; A fires, B/L/R/ZL/ZR rocket, START coin then start, START + SELECT quits, D-pad up/down 3D depth. More in the [README](https://github.com/KClough/operation-thunderbolt-3ds#readme).
 
-What has been tested: UPDATE AFTER THE CONSOLE TEST. The game has not been played from start to finish.
+What has been tested: the CIA runs great on my New 3DS. That test was of a build from the day before; the only change since is that the SELECT picture-width option is gone (the picture is always pixel-exact), and this build was checked in an emulator. The game has not been played from start to finish.
