@@ -173,7 +173,7 @@ static void script(tz_controls *c, int f)          /* the same inputs as the Mac
 static tz_controls ctl; static bool low_gear = true; static int coin_t = -1; static void help(void);
 /* Operation Thunderbolt (Steel Gunner's scheme): drag on the touch screen to move the sight, holding it fires
    (Y: on/off); C-Stick or Circle Pad move it too; A fires, B/L/R/ZL/ZR the rocket. The sight is kept in picture pixels. */
-static float gun_sx = 160, gun_sy = 100, touch_gain = 1.5f; static bool touch_fires = true, sel_alone;
+static float gun_sx = 160, gun_sy = 100, touch_gain = 1.5f; static bool touch_fires = true;
 static void oth_controls(u32 k, u32 d, int x, int y)
 {
     static bool was; static touchPosition t0;
@@ -191,9 +191,6 @@ static void oth_controls(u32 k, u32 d, int x, int y)
     tzv_sight = true; tzv_sight_x = gun_sx; tzv_sight_y = gun_sy;
     if (d & KEY_Y) { touch_fires = !touch_fires; help(); }
     if (d & (KEY_DLEFT | KEY_DRIGHT)) { touch_gain += d & KEY_DRIGHT ? 0.25f : -0.25f; if (touch_gain < 0.5f) touch_gain = 0.5f; if (touch_gain > 4) touch_gain = 4; help(); }
-    /* SELECT on its own (let go without START): pixel-exact or full width */
-    if (d & KEY_SELECT) sel_alone = true; if (k & KEY_START) sel_alone = false;
-    if ((hidKeysUp() & KEY_SELECT) && sel_alone) { tzv_wide = !tzv_wide; sel_alone = false; help(); }
 }
 static void controls(void)
 {
@@ -226,8 +223,8 @@ static void help(void)
 {
     static const char *title[4] = { "CHASE H.Q.", "NIGHT STRIKER", "S.C.I.", "OPERATION THUNDERBOLT" };
     printf("\x1b[2J\x1b[2;4H%s\n\n", title[TZ_GAME]);
-    if (TZ_GAME == TZ_OTHUNDER) { printf("   Touch screen  drag to aim%s\n   C-Stick or\n   Circle Pad    aim\n   A             fire\n   B, L, R,\n   ZL, ZR        rocket\n   START         coin and start\n\n   SELECT        picture: %s\n   Y             hold to fire: %s\n   Left / Right  touch speed: %.2f\n   Up / Down     3D depth: %d %%\n   START+SELECT  quit\n",
-        touch_fires ? ", hold to fire" : "", tzv_wide ? "full width" : "pixel-exact", touch_fires ? "on" : "off", touch_gain, (int)(tzv_strength * 100 + 0.5f)); return; }
+    if (TZ_GAME == TZ_OTHUNDER) { printf("   Touch screen  drag to aim%s\n   C-Stick or\n   Circle Pad    aim\n   A             fire\n   B, L, R,\n   ZL, ZR        rocket\n   START         coin and start\n\n   Y             hold to fire: %s\n   Left / Right  touch speed: %.2f\n   Up / Down     3D depth: %d %%\n   START+SELECT  quit\n",
+        touch_fires ? ", hold to fire" : "", touch_fires ? "on" : "off", touch_gain, (int)(tzv_strength * 100 + 0.5f)); return; }
     if (TZ_GAME == TZ_NIGHTSTR) printf("   Circle Pad   fly\n   A or R       fire\n   B or L       fire 2\n   START        coin and start\n   SELECT       coin\n\n   START+SELECT quit\n");
     else printf("   Circle Pad   steer\n   A or ZR      gas\n   B or ZL      brake\n   L            gear (low / high)\n   R%s       turbo\n%s   START        coin and start\n   SELECT       coin\n\n   Up / Down    3D depth: %d %%\n   START+SELECT quit\n",
         TZ_GAME == TZ_SCI ? "      " : ", X, Y", TZ_GAME == TZ_SCI ? "   X or Y       fire\n" : "", (int)(tzv_strength * 100 + 0.5f));
@@ -251,7 +248,7 @@ int main(void)
     tz_machine_init(m, r);
     snprintf(p, sizeof p, DIR "%s-depth.txt", gname);
     if (!test.on) { FILE *f = fopen(p, "r"); int dd; if (f) { if (fscanf(f, "%d", &dd) == 1 && dd >= 20 && dd <= 200) tzv_strength = dd / 100.0f;
-        if (fscanf(f, "%d", &dd) == 1 && dd >= 50 && dd <= 400) touch_gain = dd / 100.0f; if (fscanf(f, "%d", &dd) == 1) tzv_wide = dd; if (fscanf(f, "%d", &dd) == 1) touch_fires = dd; fclose(f); } }
+        if (fscanf(f, "%d", &dd) == 1 && dd >= 50 && dd <= 400) touch_gain = dd / 100.0f; /* third value: the old full-width setting, now ignored (always pixel-exact) */ if (fscanf(f, "%d", &dd) == 1) { } if (fscanf(f, "%d", &dd) == 1) touch_fires = dd; fclose(f); } }
     if (TZ_GAME == TZ_OTHUNDER && !test.on) {       /* the game's EEPROM (settings, high scores), kept as 64 big-endian words */
         snprintf(p, sizeof p, DIR "%s-eeprom.bin", gname); FILE *f = fopen(p, "rb"); u8 b[128];
         if (f) { if (fread(b, 1, 128, f) == 128) for (int i = 0; i < 64; i++) m->ee.mem[i] = b[i * 2] << 8 | b[i * 2 + 1]; fclose(f); }
@@ -297,7 +294,7 @@ int main(void)
     }
     say("DONE peak %d\n", peak);
     snprintf(p, sizeof p, DIR "%s-depth.txt", gname);
-    if (!test.on) { FILE *f = fopen(p, "w"); if (f) { fprintf(f, "%d\n%d\n%d\n%d\n", (int)(tzv_strength * 100 + 0.5f), (int)(touch_gain * 100 + 0.5f), tzv_wide, touch_fires); fclose(f); } }
+    if (!test.on) { FILE *f = fopen(p, "w"); if (f) { fprintf(f, "%d\n%d\n%d\n%d\n", (int)(tzv_strength * 100 + 0.5f), (int)(touch_gain * 100 + 0.5f), 0, touch_fires); fclose(f); } }
     if (TZ_GAME == TZ_OTHUNDER && !test.on) {
         snprintf(p, sizeof p, DIR "%s-eeprom.bin", gname); FILE *f = fopen(p, "wb"); u8 b[128];
         for (int i = 0; i < 64; i++) { b[i * 2] = m->ee.mem[i] >> 8; b[i * 2 + 1] = (u8)m->ee.mem[i]; }

@@ -45,7 +45,6 @@ The Mac build (`./build_mac.sh`), the recompiler and the checks are described un
 | B, L, R, ZL, ZR | rocket |
 | Y | holding the stylus fires: on / off |
 | START | coin, then start |
-| SELECT | picture: pixel-exact or full width |
 | Left / Right | touch speed |
 | Up / Down | 3D depth |
 | START + SELECT | quit |
@@ -62,7 +61,7 @@ EEPROM `othunder-eeprom.bin` are written there on quit).
 
 - **Controls** (as the Steel Gunner port): drag on the touch screen to move the sight (relative), holding the
   stylus fires (Y toggles that); C-Stick or Circle Pad move the sight; A fires; B, L, R, ZL, ZR the rocket;
-  START coin then start; SELECT pixel-exact / full width; Up/Down 3D depth; Left/Right touch speed; all saved.
+  START coin then start; Up/Down 3D depth; Left/Right touch speed; all saved.
 - **Sight**: the game draws none (the cabinet guns were fixed); ours is drawn at the screen plane. Gun
   calibration (src/input.c) fitted from where bullet sparks land: x 0x20/0x80/0xe0 → 280/160/40,
   y 0x20/0x40/0x80 → 17/47/107 (picture as shown; the picture is mirrored, as MAME's ORIENTATION_FLIP_X).
